@@ -1,78 +1,459 @@
-/* Galaxy Device Issue Triage Console - styles (STARTER)
- *
- * 기본 레이아웃만 제공합니다. 외부 폰트 / CDN / 프레임워크를 쓰지 않습니다.
- * Frontend Agent 가 카드 스타일과 P0 강조용 클래스를 완성해야 합니다.
- * 현재 상태에서는 P0 강조 클래스가 없어 scripts/check_dom.py 가 FAIL 이어야 정상입니다.
- */
+/* Galaxy Device Issue Triage Console */
 
 :root {
-  --bg: #0f1220;
-  --panel: #191d2e;
-  --line: #2a3048;
-  --text: #e8ebf5;
-  --muted: #9aa3bf;
-  --p0: #ff5a6e;
-  --p1: #ffb020;
-  --p2: #4da3ff;
+  --bg: #08111d;
+  --bg-elevated: rgba(12, 21, 36, 0.86);
+  --panel: #111c2d;
+  --panel-soft: #16233a;
+  --line: rgba(135, 155, 190, 0.2);
+  --line-strong: rgba(135, 155, 190, 0.35);
+  --text: #edf2ff;
+  --muted: #9eaacc;
+  --muted-strong: #c4cee8;
+  --accent: #79d8ff;
+  --accent-strong: #c6f1ff;
+  --p0: #ff5d7a;
+  --p1: #ffb347;
+  --p2: #58a6ff;
+  --success: #67d9a8;
+  --shadow: 0 24px 80px rgba(0, 0, 0, 0.35);
 }
 
-* { box-sizing: border-box; }
+* {
+  box-sizing: border-box;
+}
+
+html {
+  color-scheme: dark;
+}
 
 body {
   margin: 0;
-  background: var(--bg);
+  min-height: 100vh;
   color: var(--text);
-  font-family: "Segoe UI", system-ui, -apple-system, Arial, sans-serif;
+  font-family: "Segoe UI", "Apple SD Gothic Neo", system-ui, -apple-system, BlinkMacSystemFont, sans-serif;
   line-height: 1.5;
+  background:
+    radial-gradient(circle at top left, rgba(104, 131, 255, 0.22), transparent 34%),
+    radial-gradient(circle at top right, rgba(122, 216, 255, 0.16), transparent 28%),
+    linear-gradient(180deg, #08111d 0%, #090f18 100%);
 }
 
-#app { max-width: 1080px; margin: 0 auto; padding: 24px; }
-
-.topbar h1 { margin: 0 0 4px; font-size: 26px; }
-.subtitle { margin: 0 0 20px; color: var(--muted); }
-
-.summary {
-  display: grid;
-  grid-template-columns: repeat(4, 1fr);
-  gap: 12px;
-  margin-bottom: 20px;
+body::before {
+  content: "";
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  background-image: linear-gradient(rgba(255, 255, 255, 0.03) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(255, 255, 255, 0.03) 1px, transparent 1px);
+  background-size: 56px 56px;
+  mask-image: linear-gradient(180deg, rgba(0, 0, 0, 0.45), transparent 95%);
 }
-.summary-tile {
-  background: var(--panel);
-  border: 1px solid var(--line);
-  border-radius: 12px;
-  padding: 14px 16px;
+
+#app {
+  position: relative;
+  max-width: 1240px;
+  margin: 0 auto;
+  padding: 28px 20px 48px;
+}
+
+.hero {
   display: flex;
-  flex-direction: column;
-  gap: 6px;
+  justify-content: space-between;
+  gap: 20px;
+  align-items: end;
+  margin-bottom: 22px;
+  padding: 26px;
+  border: 1px solid var(--line);
+  border-radius: 24px;
+  background: linear-gradient(145deg, rgba(17, 28, 45, 0.92), rgba(12, 21, 36, 0.76));
+  box-shadow: var(--shadow);
 }
-.summary-label { color: var(--muted); font-size: 13px; }
-.summary-value { font-size: 26px; font-weight: 700; }
+
+.eyebrow,
+.section-label {
+  margin: 0 0 8px;
+  color: var(--accent);
+  text-transform: uppercase;
+  letter-spacing: 0.14em;
+  font-size: 0.75rem;
+  font-weight: 700;
+}
+
+.hero h1 {
+  margin: 0 0 10px;
+  font-size: clamp(2rem, 4vw, 3.4rem);
+  line-height: 1.02;
+}
+
+.subtitle {
+  margin: 0;
+  max-width: 62ch;
+  color: var(--muted);
+  font-size: 1rem;
+}
+
+.hero-meta {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  justify-content: flex-end;
+}
+
+.hero-pill {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 10px 14px;
+  border: 1px solid var(--line-strong);
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.04);
+  color: var(--muted-strong);
+  font-size: 0.85rem;
+}
+
+.summary-grid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 14px;
+  margin-bottom: 18px;
+}
+
+.summary-tile,
+.board-shell,
+.controls {
+  border: 1px solid var(--line);
+  border-radius: 22px;
+  background: var(--bg-elevated);
+  box-shadow: var(--shadow);
+}
+
+.summary-tile {
+  padding: 18px 20px;
+  min-height: 108px;
+}
+
+.summary-label {
+  display: block;
+  color: var(--muted);
+  font-size: 0.85rem;
+  margin-bottom: 8px;
+}
+
+.summary-value {
+  font-size: clamp(2rem, 4vw, 3rem);
+  font-weight: 800;
+  letter-spacing: -0.04em;
+}
+
+.controls {
+  padding: 18px;
+  margin-bottom: 18px;
+}
+
+.controls-label,
+.board-head {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+  align-items: end;
+}
+
+.section-note,
+.board-note,
+.meta,
+.source-note {
+  color: var(--muted);
+}
+
+.section-note {
+  font-size: 0.92rem;
+}
 
 .filter-bar {
   display: flex;
   flex-wrap: wrap;
-  gap: 8px;
-  margin-bottom: 20px;
+  gap: 10px;
+  margin-top: 14px;
+}
+
+.filter-pill {
+  appearance: none;
+  border: 1px solid var(--line-strong);
+  border-radius: 999px;
+  padding: 10px 14px;
+  background: rgba(255, 255, 255, 0.03);
+  color: var(--muted-strong);
+  font: inherit;
+  cursor: pointer;
+  transition: transform 140ms ease, border-color 140ms ease, background 140ms ease, color 140ms ease;
+}
+
+.filter-pill:hover,
+.filter-pill:focus-visible {
+  transform: translateY(-1px);
+  border-color: rgba(122, 216, 255, 0.6);
+  outline: none;
+}
+
+.filter-pill.is-active {
+  background: linear-gradient(180deg, rgba(122, 216, 255, 0.2), rgba(122, 216, 255, 0.08));
+  color: var(--accent-strong);
+  border-color: rgba(122, 216, 255, 0.7);
+  box-shadow: 0 0 0 1px rgba(122, 216, 255, 0.18) inset;
+}
+
+.board-shell {
+  padding: 20px;
+}
+
+.board-head {
+  margin-bottom: 18px;
+}
+
+.board-head h2 {
+  margin: 0;
+  font-size: 1.4rem;
+}
+
+.board-note {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  font-size: 0.95rem;
+}
+
+.dot {
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  background: var(--success);
+  box-shadow: 0 0 0 6px rgba(103, 217, 168, 0.12);
 }
 
 .issue-board {
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
-  gap: 14px;
+  grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+  gap: 16px;
 }
 
-.placeholder { color: var(--muted); }
+.placeholder,
+.empty-state {
+  grid-column: 1 / -1;
+  padding: 24px;
+  border: 1px dashed var(--line-strong);
+  border-radius: 18px;
+  color: var(--muted);
+  background: rgba(255, 255, 255, 0.02);
+}
+
+.empty-state h3,
+.detail-block h3 {
+  margin: 0 0 8px;
+  font-size: 1rem;
+}
+
+.empty-state p {
+  margin: 0;
+}
+
+.issue-card {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  padding: 18px;
+  border-radius: 20px;
+  border: 1px solid var(--line);
+  background:
+    linear-gradient(180deg, rgba(255, 255, 255, 0.05), transparent 25%),
+    linear-gradient(180deg, rgba(22, 35, 58, 0.94), rgba(16, 24, 38, 0.96));
+  box-shadow: 0 12px 36px rgba(0, 0, 0, 0.22);
+  animation: rise 200ms ease-out both;
+}
+
+.issue-card:hover {
+  border-color: rgba(122, 216, 255, 0.38);
+  transform: translateY(-2px);
+}
+
+.card-p0 {
+  border-color: rgba(255, 93, 122, 0.8);
+  box-shadow: 0 0 0 1px rgba(255, 93, 122, 0.18) inset, 0 16px 40px rgba(255, 93, 122, 0.08);
+}
+
+.card-head {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+  align-items: start;
+}
+
+.title-block h3 {
+  margin: 0 0 6px;
+  font-size: 1.05rem;
+  line-height: 1.25;
+}
+
+.meta {
+  margin: 0;
+  font-size: 0.88rem;
+}
+
+.priority-badge {
+  flex: 0 0 auto;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 54px;
+  padding: 7px 10px;
+  border-radius: 999px;
+  font-size: 0.8rem;
+  font-weight: 800;
+  letter-spacing: 0.04em;
+}
+
+.priority-p0 {
+  background: rgba(255, 93, 122, 0.18);
+  color: #ffb4c0;
+  border: 1px solid rgba(255, 93, 122, 0.5);
+}
+
+.priority-p1 {
+  background: rgba(255, 179, 71, 0.16);
+  color: #ffd59b;
+  border: 1px solid rgba(255, 179, 71, 0.45);
+}
+
+.priority-p2 {
+  background: rgba(88, 166, 255, 0.16);
+  color: #b7d8ff;
+  border: 1px solid rgba(88, 166, 255, 0.4);
+}
+
+.chip-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 7px 10px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.04);
+  border: 1px solid var(--line);
+  color: var(--muted-strong);
+  font-size: 0.82rem;
+}
+
+.chip.is-accent {
+  border-color: rgba(122, 216, 255, 0.4);
+  color: var(--accent-strong);
+}
+
+.chip.is-warn {
+  border-color: rgba(255, 93, 122, 0.45);
+  color: #ffc8d1;
+}
+
+.review-row {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+  align-items: center;
+}
+
+.review-flag,
+.owner-name {
+  font-size: 0.9rem;
+}
+
+.review-flag {
+  color: var(--muted);
+}
+
+.review-flag-on {
+  color: var(--success);
+}
+
+.detail-block {
+  padding: 14px;
+  border-radius: 16px;
+  background: rgba(255, 255, 255, 0.03);
+  border: 1px solid rgba(255, 255, 255, 0.04);
+}
+
+.detail-list {
+  margin: 0;
+  padding-left: 18px;
+  color: var(--muted-strong);
+}
+
+.detail-list li + li {
+  margin-top: 5px;
+}
+
+.source-note {
+  margin: 0;
+  font-size: 0.85rem;
+}
 
 .error-panel {
   margin-top: 16px;
+  min-height: 22px;
   color: var(--p0);
-  min-height: 20px;
+  font-weight: 600;
 }
 
-/* TODO(Frontend Agent):
- *   - 이슈 카드 기본 스타일
- *   - P0 카드 강조용 클래스 (클래스명은 tasks/acceptance.json 의 p0HighlightClass 값 사용)
- *   - 필터 버튼 스타일
- *   check_dom.py 는 위 P0 강조 클래스 선택자가 이 파일에 있는지 확인합니다.
- */
+@keyframes rise {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@media (max-width: 900px) {
+  .hero,
+  .controls-label,
+  .board-head {
+    flex-direction: column;
+    align-items: start;
+  }
+
+  .summary-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 640px) {
+  #app {
+    padding: 16px 12px 36px;
+  }
+
+  .hero,
+  .controls,
+  .board-shell {
+    padding: 16px;
+    border-radius: 18px;
+  }
+
+  .summary-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .issue-board {
+    grid-template-columns: 1fr;
+  }
+
+  .card-head,
+  .review-row {
+    flex-direction: column;
+    align-items: start;
+  }
+}
