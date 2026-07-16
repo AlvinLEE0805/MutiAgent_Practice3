@@ -48,20 +48,52 @@ OWNER_BY_AREA = {
 
 
 def classify_issue(issue):
-    """STARTER STUB - intentionally incomplete.
+    """Classify one issue according to tasks/acceptance.json."""
+    area = issue.get("area")
+    severity = issue.get("severity")
+    impact_scope = issue.get("impactScope")
+    repro_rate = issue.get("reproRate")
 
-    Backend Agent (task_003_backend) must implement the full rules described
-    in tasks/acceptance.json so that scripts/check_api.py passes.
-    Right now every issue is forced to P2 with the minimum fields, so the
-    API check is expected to FAIL until this function is completed.
-    """
+    priority = "P2"
+    if (severity == "High" and impact_scope in ("System", "Multi-device")) or (
+        isinstance(repro_rate, (int, float)) and repro_rate >= 70 and area in CRITICAL_AREAS
+    ):
+        priority = "P0"
+    elif severity == "Medium" or (
+        isinstance(repro_rate, (int, float)) and repro_rate >= 40
+    ) or impact_scope == "App-wide":
+        priority = "P1"
+
+    required_tests = ["Smoke"]
+    if priority in ("P0", "P1"):
+        required_tests.append("Regression")
+    if impact_scope == "Multi-device":
+        required_tests.append("Device Matrix")
+    if area == "Camera":
+        required_tests.append("Camera Smoke")
+    if area == "Battery":
+        required_tests.append("Battery Drain")
+    if area == "Connectivity":
+        required_tests.append("Reconnect")
+    if area == "Foldable UX":
+        required_tests.append("Foldable Layout")
+
+    deduped_tests = []
+    for test_name in required_tests:
+        if test_name not in deduped_tests:
+            deduped_tests.append(test_name)
+
+    owner_review = priority == "P0" or (
+        priority == "P1" and area in ("Camera", "Battery", "Connectivity", "Foldable UX")
+    )
+
     return {
         "id": issue.get("id"),
-        "priority": "P2",
-        "requiredTests": ["Smoke"],
-        "ownerReview": False,
-        "owner": "",
-        "reasons": ["TODO: classify_issue is not implemented yet"],
+        "priority": priority,
+        "requiredTests": deduped_tests,
+        "ownerReview": owner_review,
+        "owner": OWNER_BY_AREA.get(area, ""),
+        "reasons": [],
     }
 
 
