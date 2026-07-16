@@ -7,18 +7,24 @@
   <link rel="stylesheet" href="/src/styles.css" />
 </head>
 <body>
-  <!--
-    STARTER 골격입니다. UI 뼈대와 필수 DOM id는 들어 있지만,
-    카드 렌더링 / 필터 버튼 / summary 집계는 Frontend Agent가 완성해야 합니다.
-    현재 상태에서는 scripts/check_dom.py 가 FAIL 이어야 정상입니다.
-  -->
   <div id="app">
-    <header class="topbar">
-      <h1>Galaxy Device Issue Triage Console</h1>
-      <p class="subtitle">디바이스 이슈를 우선순위(P0/P1/P2)로 분류하는 대시보드</p>
+    <header class="hero">
+      <div>
+        <p class="eyebrow">Frontend triage workspace</p>
+        <h1>Galaxy Device Issue Triage Console</h1>
+        <p class="subtitle">
+          Load issues from the API, classify each one, and filter the board by
+          priority or area.
+        </p>
+      </div>
+      <div class="hero-meta">
+        <span class="hero-pill">API driven</span>
+        <span class="hero-pill">Responsive</span>
+        <span class="hero-pill">P0 focus</span>
+      </div>
     </header>
 
-    <section class="summary" aria-label="summary">
+    <section class="summary-grid" aria-label="summary">
       <div class="summary-tile">
         <span class="summary-label">P0</span>
         <span id="summary-p0" class="summary-value">-</span>
@@ -37,12 +43,28 @@
       </div>
     </section>
 
-    <!-- Frontend Agent: 여기에 필터 버튼(All/P0/P1/P2/영역별)을 채워 넣으세요. -->
-    <nav id="filter-bar" class="filter-bar" aria-label="filters"></nav>
+    <nav class="controls">
+      <div class="controls-label">
+        <span class="section-label">Filters</span>
+        <span class="section-note">Switch between priorities and device areas.</span>
+      </div>
+      <div id="filter-bar" class="filter-bar" aria-label="filters"></div>
+    </nav>
 
-    <!-- Frontend Agent: 여기에 이슈 카드를 렌더링하세요. -->
-    <main id="issue-board" class="issue-board">
-      <p class="placeholder">아직 카드가 렌더링되지 않았습니다. (Frontend 미완성)</p>
+    <main class="board-shell">
+      <div class="board-head">
+        <div>
+          <span class="section-label">Issue board</span>
+          <h2>Triaged issues</h2>
+        </div>
+        <div class="board-note">
+          <span class="dot"></span>
+          <span>Cards update as filters change.</span>
+        </div>
+      </div>
+      <div id="issue-board" class="issue-board" aria-live="polite">
+        <p class="placeholder">Loading issues...</p>
+      </div>
     </main>
 
     <div id="error-panel" class="error-panel" role="alert"></div>
